@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Square, Circle, Save, Send, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,6 +9,7 @@ import { useVideoStream } from "@/hooks/use-video-stream"
 
 export default function Component() {
   const { isRecording, startRecording, stopRecording, saveStream } = useVideoStream()
+  const [isEnlarged, setIsEnlarged] = useState(false)
 
   const handleRecord = () => {
     if (isRecording) {
@@ -15,6 +17,10 @@ export default function Component() {
     } else {
       startRecording()
     }
+  }
+
+  const toggleEnlarge = () => {
+    setIsEnlarged(!isEnlarged)
   }
 
   return (
@@ -34,18 +40,29 @@ export default function Component() {
       </div>
 
       {/* Video Feed */}
-      <VideoStreamPlayer streamUrl="wss://your-websocket-stream-url" className="mb-4" />
+      <div onClick={toggleEnlarge} className="cursor-pointer">
+        <VideoStreamPlayer streamUrl="wss://your-websocket-stream-url" className="mb-4 h-[150px]" />
+      </div>
+
+      {isEnlarged && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          onClick={toggleEnlarge}
+        >
+          <VideoStreamPlayer streamUrl="wss://your-websocket-stream-url" className="h-[80vh] w-[80vw]" />
+        </div>
+      )}
 
       {/* Control Buttons Row */}
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-2 mb-4">
         <Button
-          className={`${isRecording ? "bg-red-600 hover:bg-red-700" : "bg-purple-600 hover:bg-purple-700"} text-white px-4 py-2 text-sm h-auto`}
+          className={`${isRecording ? "bg-red-600 hover:bg-red-700" : "bg-purple-600 hover:bg-purple-700"} text-white px-2 py-2 text-sm h-auto`}
           onClick={handleRecord}
         >
           <Circle className={`w-4 h-4 mr-2 ${isRecording ? "fill-current animate-pulse" : "fill-current"}`} />
           {isRecording ? "Stop" : "Record"}
         </Button>
-        <Button className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 text-sm h-auto" onClick={saveStream}>
+        <Button className="bg-purple-600 hover:bg-purple-700 text-white px-2 py-2 text-sm h-auto" onClick={saveStream}>
           <Save className="w-4 h-4 mr-2" />
           Save
         </Button>
@@ -55,7 +72,7 @@ export default function Component() {
           <span className="text-gray-300">Filter Command</span>
           <Input
             value="669R"
-            className="bg-gray-800 border-gray-600 text-white w-16 h-8 text-center text-sm"
+            className="bg-gray-800 border-gray-600 text-white w-20 h-8 text-center text-sm"
             readOnly
           />
           <Button className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 text-sm h-auto">
@@ -91,21 +108,6 @@ export default function Component() {
               Reset to N
             </Button>
           </div>
-
-          <div className="space-y-1 mt-4">
-            <div className="flex justify-between">
-              <span className="text-gray-400">Camera Status:</span>
-              <span className="text-cyan-400">Recording</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-400">Battery Voltage:</span>
-              <span className="text-white">8.4 V</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-400">Filter Mechanism:</span>
-              <span className="text-cyan-400">Responding</span>
-            </div>
-          </div>
         </div>
 
         {/* Right Column */}
@@ -117,6 +119,18 @@ export default function Component() {
           <div className="flex justify-between">
             <span className="text-gray-400">Storage:</span>
             <span className="text-green-400">OK</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-400">Camera Status:</span>
+            <span className="text-cyan-400">Recording</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-400">Battery Voltage:</span>
+            <span className="text-white">8.4 V</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-400">Filter Mechanism:</span>
+            <span className="text-cyan-400">Responding</span>
           </div>
         </div>
       </div>
